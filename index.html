@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>স্পেশাল ২৪ ঘণ্টার অফার - সিরিয়াল বুকিং</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
+        body { background: #f0f2f5; padding: 12px; display: flex; justify-content: center; }
+        .container { background: #ffffff; max-width: 640px; width: 100%; border-radius: 16px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08); padding: 20px 15px; text-align: center; border-top: 6px solid #e63946; }
+        .timer-label { font-size: 16px; font-weight: 700; color: #1d3557; margin-bottom: 10px; }
+        .timer-box { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
+        .time-unit { background: #1d3557; color: #ffffff; padding: 10px 14px; border-radius: 10px; min-width: 78px; box-shadow: 0 4px 8px rgba(29, 53, 87, 0.2); }
+        .time-unit span { display: block; font-size: 26px; font-weight: 700; line-height: 1.1; }
+        .time-unit small { font-size: 13px; color: #a8dadc; }
+        .offer-box { background: #fff3f3; border: 2px dashed #e63946; border-radius: 12px; padding: 16px 14px; margin-bottom: 20px; }
+        .offer-title { font-size: 19px; font-weight: 700; color: #d62828; margin-bottom: 6px; }
+        .offer-desc { font-size: 16px; color: #2b2d42; font-weight: 600; line-height: 1.5; }
+        .offer-note { display: block; margin-top: 8px; font-size: 14px; color: #e63946; font-weight: 700; }
+        .form-wrapper { width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid #e0e0e0; background: #fafafa; }
+        .form-wrapper iframe { width: 100%; height: 1550px; border: none; display: block; }
+        #expired-section { display: none; padding: 40px 20px; background: #ffe5e5; border: 2px solid #ff4d4d; border-radius: 12px; margin: 20px 0; }
+        #expired-section h2 { color: #c1121f; font-size: 21px; font-weight: 700; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="active-offer">
+        <div class="timer-label">⏳ অফারটি শেষ হতে বাকি আছে:</div>
+        <div class="timer-box">
+            <div class="time-unit"><span id="hours">২৪</span><small>ঘণ্টা</small></div>
+            <div class="time-unit"><span id="minutes">০০</span><small>মিনিট</small></div>
+            <div class="time-unit"><span id="seconds">০০</span><small>সেকেন্ড</small></div>
+        </div>
+
+        <div class="offer-box">
+            <div class="offer-title">🎉 স্পেশাল ২৪ ঘণ্টার অফার!</div>
+            <div class="offer-desc">
+                আগামী ২৪ ঘণ্টার মধ্যে সিরিয়াল বুকিং কনফার্ম করলে ফুল প্যাকেজের যাবতীয় ঔষধ ও মেডিসিন একদম ফ্রি!
+                <span class="offer-note">(বি.দ্র.: সিরিয়ালের তারিখ অবশ্যই আগামী শুক্রবারের মধ্যে থাকতে হবে)</span>
+            </div>
+        </div>
+
+        <div class="form-wrapper">
+            <iframe src="https://forms.gle/kqrQ7Rv6A5AdiZiX6" frameborder="0" marginheight="0" marginwidth="0">লোড হচ্ছে…</iframe>
+        </div>
+    </div>
+
+    <div id="expired-section">
+        <h2>দুঃখিত! আপনার ২৪ ঘণ্টার ফ্রি মেডিসিন অফারের সময় শেষ হয়ে গেছে</h2>
+    </div>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const userId = urlParams.get('uid') || 'default_user';
+    const storageKey = 'offer_end_time_' + userId;
+    const duration = 24 * 60 * 60 * 1000;
+    let endTime = localStorage.getItem(storageKey);
+
+    if (!endTime) {
+        endTime = Date.now() + duration;
+        localStorage.setItem(storageKey, endTime);
+    } else {
+        endTime = parseInt(endTime, 10);
+    }
+
+    function toBengaliNumber(num) {
+        const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        return num.toString().padStart(2, '0').replace(/\d/g, d => bnDigits[d]);
+    }
+
+    function updateTimer() {
+        const remaining = endTime - Date.now();
+        if (remaining <= 0) {
+            document.getElementById('active-offer').style.display = 'none';
+            document.getElementById('expired-section').style.display = 'block';
+            clearInterval(timerInterval);
+            return;
+        }
+        const hours = Math.floor(remaining / (1000 * 60 * 60));
+        const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+        document.getElementById('hours').innerText = toBengaliNumber(hours);
+        document.getElementById('minutes').innerText = toBengaliNumber(minutes);
+        document.getElementById('seconds').innerText = toBengaliNumber(seconds);
+    }
+
+    updateTimer();
+    const timerInterval = setInterval(updateTimer, 1000);
+</script>
+
+</body>
+</html>
